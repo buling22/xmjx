@@ -1,0 +1,217 @@
+{
+  "original_shape": [
+    18514,
+    10
+  ],
+  "cleaned_shape": [
+    18514,
+    10
+  ],
+  "rows_removed": 0,
+  "columns_removed": 0,
+  "quality_before": {
+    "total_rows": 18514,
+    "total_columns": 10,
+    "duplicates": 0,
+    "missing_values": 0,
+    "missing_percentage": 0.0,
+    "data_types": {
+      "Unnamed: 0": "int64",
+      "district": "object",
+      "roomnum": "int64",
+      "hall": "int64",
+      "AREA": "float64",
+      "C_floor": "object",
+      "floor_num": "int64",
+      "school": "int64",
+      "subway": "int64",
+      "per_price": "float64"
+    },
+    "memory_usage": 3.347182273864746,
+    "numeric_stats": {
+      "count": {
+        "Unnamed: 0": 18514.0,
+        "roomnum": 18514.0,
+        "hall": 18514.0,
+        "AREA": 18514.0,
+        "floor_num": 18514.0,
+        "school": 18514.0,
+        "subway": 18514.0,
+        "per_price": 18514.0
+      },
+      "mean": {
+        "Unnamed: 0": 228090023.2933,
+        "roomnum": 2.8733,
+        "hall": 1.8128,
+        "AREA": 95.2249,
+        "floor_num": 27.4823,
+        "school": 0.5874,
+        "subway": 0.5042,
+        "per_price": 6.1182
+      },
+      "std": {
+        "Unnamed: 0": 3031648.4584,
+        "roomnum": 1.0408,
+        "hall": 0.4848,
+        "AREA": 48.5701,
+        "floor_num": 10.0837,
+        "school": 0.4923,
+        "subway": 0.5,
+        "per_price": 3.0502
+      },
+      "min": {
+        "Unnamed: 0": 4217338.0,
+        "roomnum": 1.0,
+        "hall": 0.0,
+        "AREA": 15.0,
+        "floor_num": 1.0,
+        "school": 0.0,
+        "subway": 0.0,
+        "per_price": 1.0101
+      },
+      "25%": {
+        "Unnamed: 0": 227695676.5,
+        "roomnum": 2.0,
+        "hall": 2.0,
+        "AREA": 70.8,
+        "floor_num": 23.0,
+        "school": 0.0,
+        "subway": 0.0,
+        "per_price": 4.0526
+      },
+      "50%": {
+        "Unnamed: 0": 228461949.5,
+        "roomnum": 3.0,
+        "hall": 2.0,
+        "AREA": 88.0,
+        "floor_num": 30.0,
+        "school": 1.0,
+        "subway": 1.0,
+        "per_price": 5.2463
+      },
+      "75%": {
+        "Unnamed: 0": 228830687.25,
+        "roomnum": 3.0,
+        "hall": 2.0,
+        "AREA": 103.6875,
+        "floor_num": 33.0,
+        "school": 1.0,
+        "subway": 1.0,
+        "per_price": 7.3574
+      },
+      "max": {
+        "Unnamed: 0": 228996498.0,
+        "roomnum": 9.0,
+        "hall": 6.0,
+        "AREA": 697.2,
+        "floor_num": 90.0,
+        "school": 1.0,
+        "subway": 1.0,
+        "per_price": 26.3968
+      }
+    }
+  },
+  "quality_after": {
+    "total_rows": 18514,
+    "total_columns": 10,
+    "duplicates": 0,
+    "missing_values": 0,
+    "missing_percentage": 0.0,
+    "data_types": {
+      "unnamed:_0": "int64",
+      "district": "object",
+      "roomnum": "int64",
+      "hall": "int64",
+      "AREA": "float64",
+      "C_floor": "object",
+      "floor_num": "int64",
+      "school": "int64",
+      "subway": "int64",
+      "per_price": "float64"
+    },
+    "memory_usage": 3.8654985427856445,
+    "numeric_stats": {
+      "count": {
+        "unnamed:_0": 18514.0,
+        "roomnum": 18514.0,
+        "hall": 18514.0,
+        "AREA": 18514.0,
+        "floor_num": 18514.0,
+        "school": 18514.0,
+        "subway": 18514.0,
+        "per_price": 18514.0
+      },
+      "mean": {
+        "unnamed:_0": 228090023.2933,
+        "roomnum": 2.8733,
+        "hall": 1.8128,
+        "AREA": 95.2249,
+        "floor_num": 27.4823,
+        "school": 0.5874,
+        "subway": 0.5042,
+        "per_price": 6.1065
+      },
+      "std": {
+        "unnamed:_0": 3031648.4584,
+        "roomnum": 1.0408,
+        "hall": 0.4848,
+        "AREA": 48.5701,
+        "floor_num": 10.0837,
+        "school": 0.4923,
+        "subway": 0.5,
+        "per_price": 3.0016
+      },
+      "min": {
+        "unnamed:_0": 4217338.0,
+        "roomnum": 1.0,
+        "hall": 0.0,
+        "AREA": 15.0,
+        "floor_num": 1.0,
+        "school": 0.0,
+        "subway": 0.0,
+        "per_price": 1.0101
+      },
+      "25%": {
+        "unnamed:_0": 227695676.5,
+        "roomnum": 2.0,
+        "hall": 2.0,
+        "AREA": 70.8,
+        "floor_num": 23.0,
+        "school": 0.0,
+        "subway": 0.0,
+        "per_price": 4.0526
+      },
+      "50%": {
+        "unnamed:_0": 228461949.5,
+        "roomnum": 3.0,
+        "hall": 2.0,
+        "AREA": 88.0,
+        "floor_num": 30.0,
+        "school": 1.0,
+        "subway": 1.0,
+        "per_price": 5.2463
+      },
+      "75%": {
+        "unnamed:_0": 228830687.25,
+        "roomnum": 3.0,
+        "hall": 2.0,
+        "AREA": 103.6875,
+        "floor_num": 33.0,
+        "school": 1.0,
+        "subway": 1.0,
+        "per_price": 7.3574
+      },
+      "max": {
+        "unnamed:_0": 228996498.0,
+        "roomnum": 9.0,
+        "hall": 6.0,
+        "AREA": 697.2,
+        "floor_num": 90.0,
+        "school": 1.0,
+        "subway": 1.0,
+        "per_price": 17.2718
+      }
+    }
+  },
+  "timestamp": "2026-08-06T02:17:37.366954"
+}

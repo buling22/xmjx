@@ -1,0 +1,1107 @@
+<!-- templates/dashboard/dashboard.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 移除 user-scalable=no 以允许用户缩放 -->
+    <title>深圳房地产数据洞察平台</title>
+    <style>
+        /* 优化CSS，提高可读性 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #000814 0%, #001b3a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden; /* 只隐藏横向滚动 */
+            overflow-y: auto; /* 允许纵向滚动 */
+            padding: 10px; /* 添加内边距 */
+        }
+
+        /* 主容器 - 移除固定高度，允许内容扩展 */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 1.2fr 2fr 1.2fr;
+            grid-template-rows: auto; /* 改为 auto 以自适应高度 */
+            gap: 12px;
+            padding: 16px;
+            grid-template-areas:
+                "header header header"
+                "left-panel main-panel right-panel"
+                "left-panel bottom-panel bottom-panel";
+            min-height: auto; /* 移除固定最小高度 */
+            width: 100%;
+            max-width: 1800px; /* 限制最大宽度 */
+            margin: 0 auto; /* 居中显示 */
+        }
+
+        /* 标题区域 - 增强对比度 */
+        .dashboard-header {
+            grid-area: header;
+            background: rgba(0, 29, 61, 0.95);
+            border-radius: 16px;
+            padding: 0 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(0, 200, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 100, 255, 0.1);
+            min-height: 100px; /* 最小高度 */
+            height: auto; /* 自动高度 */
+        }
+
+        .dashboard-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00ffcc 0%, #00b4ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 卡片样式 - 增强背景和边框 */
+        .tech-card {
+            background: rgba(5, 35, 65, 0.85);
+            border-radius: 16px;
+            border: 1px solid rgba(0, 180, 255, 0.25);
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 20, 40, 0.3);
+            transition: all 0.3s ease;
+            min-height: 280px; /* 增加最小高度 */
+            height: 100%; /* 占满可用空间 */
+        }
+
+        .tech-card:hover {
+            border-color: rgba(0, 220, 255, 0.5);
+            box-shadow: 0 8px 25px rgba(0, 120, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            padding: 18px;
+            border-bottom: 1px solid rgba(0, 180, 255, 0.25);
+            background: rgba(10, 40, 70, 0.7);
+            min-height: 70px; /* 最小高度 */
+            height: auto; /* 自动高度 */
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: #a8c7ff;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        /* 确保图表容器有固定高度 */
+        .card-content {
+            padding: 20px;
+            height: calc(100% - 70px); /* 减去标题高度 */
+            position: relative;
+            min-height: 210px; /* 确保内容区域最小高度 */
+        }
+
+        .echarts-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+
+        /* 指标卡片 - 增强视觉效果 */
+        .metric-card .card-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 180px; /* 指标卡片专用最小高度 */
+        }
+
+        .metric-value {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00ffcc 0%, #00b4ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 12px 0;
+            text-shadow: 0 2px 10px rgba(0, 255, 204, 0.2);
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: #b8d4ff;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .trend-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            background: linear-gradient(90deg, rgba(0, 180, 255, 0.2), rgba(0, 255, 204, 0.2));
+            color: #00ffcc;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+        }
+
+        /* 确保各区域高度正确 */
+        .left-panel {
+            grid-area: left-panel;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .left-panel .tech-card {
+            flex: 1;
+            min-height: 200px;
+        }
+
+        .main-panel {
+            grid-area: main-panel;
+        }
+        .main-panel .tech-card {
+            min-height: 450px; /* 主图表更大 */
+        }
+
+        .right-panel {
+            grid-area: right-panel;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .right-panel .tech-card {
+            flex: 1;
+            min-height: 200px;
+        }
+
+        .bottom-panel {
+            grid-area: bottom-panel;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .bottom-panel .tech-card {
+            height: 100%;
+            min-height: 280px;
+        }
+
+        /* 时间显示样式优化 */
+        .time-display {
+            text-align: right;
+        }
+        .time-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #00ffcc;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        .time-label {
+            font-size: 12px;
+            color: #a8c7ff;
+            margin-top: 2px;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 1400px) {
+            .dashboard-container {
+                gap: 10px;
+                padding: 12px;
+            }
+
+            .metric-value {
+                font-size: 32px;
+            }
+
+            .card-header {
+                padding: 15px;
+            }
+
+            .bottom-panel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .bottom-panel .tech-card:last-child {
+                grid-column: span 2;
+                min-height: 300px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "header"
+                    "main-panel"
+                    "left-panel"
+                    "right-panel"
+                    "bottom-panel";
+                grid-template-rows: auto;
+            }
+
+            .left-panel {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .left-panel .tech-card {
+                flex: 1 1 calc(33.333% - 12px);
+                min-width: 250px;
+            }
+
+            .right-panel {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .right-panel .tech-card {
+                flex: 1 1 calc(50% - 12px);
+                min-width: 300px;
+            }
+
+            .bottom-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .bottom-panel .tech-card:last-child {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+
+            .dashboard-container {
+                padding: 8px;
+                gap: 8px;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                padding: 15px;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .dashboard-header h1 {
+                font-size: 18px;
+            }
+
+            .left-panel .tech-card,
+            .right-panel .tech-card {
+                flex: 1 1 100%;
+            }
+
+            .metric-value {
+                font-size: 28px;
+            }
+
+            .main-panel .tech-card {
+                min-height: 350px;
+            }
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #00ffcc 0%, #00b4ff 100%);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #00ffaa 0%, #0099ff 100%);
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 标题区域 -->
+        <div class="dashboard-header">
+            <div style="display: flex; align-items: center; gap: 18px;">
+                <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #00b4ff, #00ffcc); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 24px; color: #000814; box-shadow: 0 4px 12px rgba(0, 180, 255, 0.3);">
+                    深
+                </div>
+                <div>
+                    <h1>深圳房地产数据洞察平台</h1>
+                    <div style="font-size: 14px; color: #a8c7ff; margin-top: 5px;">
+                        <span style="color: #00ffcc;">●</span> 实时市场分析 ·
+                        <span style="color: #00b4ff;">●</span> 多维度调研预测 ·
+                        <span style="color: #9d4edd;">●</span> 智能趋势预测
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 25px;">
+                <div class="time-display">
+                    <div class="time-value" id="current-time">--:--:--</div>
+                    <div class="time-label">系统时间</div>
+                </div>
+                <div class="time-display">
+                    <div class="time-value" style="color: #00ff88;">24/7</div>
+                    <div class="time-label">数据监控</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 左侧面板 -->
+        <div class="left-panel">
+            <div class="tech-card metric-card">
+                <div class="card-header">
+                    <div class="card-title">📊 核心指标</div>
+                    <div class="card-subtitle">实时监测 · 动态更新</div>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value">8.56</div>
+                    <div class="metric-label">平均房价（万/㎡）</div>
+                    <div class="trend-badge">↑ 12.3% 同比</div>
+                </div>
+            </div>
+
+            <div class="tech-card metric-card">
+                <div class="card-header">
+                    <div class="card-title">💹 交易数据</div>
+                    <div class="card-subtitle">市场活跃度</div>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value">3,928</div>
+                    <div class="metric-label">月度成交量（套）</div>
+                    <div class="trend-badge">↑ 5.1% 环比</div>
+                </div>
+            </div>
+
+            <div class="tech-card metric-card">
+                <div class="card-header">
+                    <div class="card-title">📈 市场指标</div>
+                    <div class="card-subtitle">健康度监测</div>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value">85.5%</div>
+                    <div class="metric-label">房源去化率</div>
+                    <div class="trend-badge">↑ 3.5% 趋势向好</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主面板 -->
+        <div class="main-panel">
+            <div class="tech-card">
+                <div class="card-header">
+                    <div class="card-title">📈 房价走势分析</div>
+                    <div class="card-subtitle">季度趋势 · 成交量对比</div>
+                </div>
+                <div class="card-content">
+                    <div class="echarts-container" id="trend-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧面板 -->
+        <div class="right-panel">
+            <div class="tech-card">
+                <div class="card-header">
+                    <div class="card-title">🎯 区域对比</div>
+                    <div class="card-subtitle">多维评分 · 综合指数</div>
+                </div>
+                <div class="card-content">
+                    <div class="echarts-container" id="radar-chart"></div>
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="card-header">
+                    <div class="card-title">📋 面积分布</div>
+                    <div class="card-subtitle">占比分析 · 户均面积</div>
+                </div>
+                <div class="card-content">
+                    <div class="echarts-container" id="pie-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部面板 -->
+        <div class="bottom-panel">
+            <div class="tech-card">
+                <div class="card-header">
+                    <div class="card-title">📊 月度成交</div>
+                    <div class="card-subtitle">同比环比 · 套数统计</div>
+                </div>
+                <div class="card-content">
+                    <div class="echarts-container" id="bar-chart"></div>
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="card-header">
+                    <div class="card-title">🎲 价格密度</div>
+                    <div class="card-subtitle">分布关系 · ㎡ vs 万元</div>
+                </div>
+                <div class="card-content">
+                    <div class="echarts-container" id="scatter-chart"></div>
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="card-header">
+                    <div class="card-title">🔥 市场热度</div>
+                    <div class="card-subtitle">时段分析 · 关注指数</div>
+                </div>
+                <div class="card-content">
+                    <div class="echarts-container" id="heat-chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 使用更清晰的颜色方案
+        const chartColors = {
+            primary: '#00ffcc',
+            secondary: '#00b4ff',
+            accent: '#9d4edd',
+            warning: '#ff9e00',
+            danger: '#ff4757',
+            success: '#00ff88'
+        };
+
+        // 数据配置
+        const dashboardData = {
+            quarters: {
+                labels: ['Q1 2023', 'Q2 2023', 'Q3 2023', 'Q4 2023', 'Q1 2024', 'Q2 2024'],
+                values: [6.8, 7.2, 7.5, 7.8, 8.1, 8.3]
+            }
+        };
+
+        // 页面加载完成后初始化
+        window.addEventListener('load', function() {
+            console.log('页面加载完成，开始初始化图表');
+            // 确保容器有足够高度
+            ensureContainersHeight();
+            setTimeout(initAllCharts, 100);
+        });
+
+        // 图表实例存储
+        const chartInstances = {};
+
+        // 确保所有图表容器有足够高度
+        function ensureContainersHeight() {
+            const chartIds = ['trend-chart', 'radar-chart', 'pie-chart', 'bar-chart', 'scatter-chart', 'heat-chart'];
+            chartIds.forEach(id => {
+                const container = document.getElementById(id);
+                if (container) {
+                    const parent = container.parentElement;
+                    // 设置最小高度
+                    if (parent && parent.offsetHeight < 200) {
+                        parent.style.minHeight = '250px';
+                        container.style.minHeight = '250px';
+                    }
+                }
+            });
+        }
+
+        function initAllCharts() {
+            console.log('初始化所有图表');
+
+            try {
+                initTrendChart();
+                initRadarChart();
+                initPieChart();
+                initBarChart();
+                initScatterChart();
+                initHeatChart();
+                updateTime();
+                setInterval(updateTime, 1000);
+                console.log('所有图表初始化完成');
+            } catch (error) {
+                console.error('图表初始化失败:', error);
+            }
+        }
+
+        function initTrendChart() {
+            const chartDom = document.getElementById('trend-chart');
+            if (!chartDom) return;
+
+            // 确保容器有高度
+            if (chartDom.offsetHeight < 200) {
+                chartDom.style.height = '350px';
+                chartDom.style.minHeight = '350px';
+            }
+
+            const chart = echarts.init(chartDom);
+            chartInstances.trend = chart;
+
+            chart.setOption({
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(10, 40, 70, 0.9)',
+                    borderColor: chartColors.primary,
+                    textStyle: { color: '#ffffff' }
+                },
+                grid: { left: 60, right: 30, top: 40, bottom: 40 },
+                xAxis: {
+                    type: 'category',
+                    data: dashboardData.quarters.labels,
+                    axisLine: { lineStyle: { color: 'rgba(255,255,255,0.4)' } },
+                    axisLabel: {
+                        color: '#b8d4ff',
+                        fontSize: 12,
+                        fontWeight: 'bold'
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '价格（万/㎡）',
+                    nameTextStyle: { color: '#a8c7ff', fontSize: 12 },
+                    axisLine: { lineStyle: { color: 'rgba(255,255,255,0.4)' } },
+                    axisLabel: {
+                        color: '#b8d4ff',
+                        fontSize: 12,
+                        fontWeight: 'bold'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: 'rgba(255,255,255,0.15)',
+                            type: 'dashed'
+                        }
+                    }
+                },
+                series: [{
+                    type: 'line',
+                    data: dashboardData.quarters.values,
+                    smooth: true,
+                    lineStyle: {
+                        width: 3,
+                        color: chartColors.primary,
+                        shadowBlur: 10,
+                        shadowColor: chartColors.primary
+                    },
+                    itemStyle: {
+                        color: chartColors.primary,
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(0, 255, 204, 0.3)' },
+                            { offset: 1, color: 'rgba(0, 255, 204, 0.05)' }
+                        ])
+                    },
+                    symbol: 'circle',
+                    symbolSize: 8,
+                    emphasis: {
+                        itemStyle: {
+                            color: '#ffffff',
+                            borderColor: chartColors.primary,
+                            borderWidth: 3,
+                            shadowBlur: 15,
+                            shadowColor: chartColors.primary
+                        }
+                    }
+                }]
+            });
+        }
+
+        function initRadarChart() {
+    const chartDom = document.getElementById('radar-chart');
+    if (!chartDom) return;
+
+    // 确保容器有高度
+    if (chartDom.offsetHeight < 150) {
+        chartDom.style.height = '250px';
+        chartDom.style.minHeight = '250px';
+    }
+
+    const chart = echarts.init(chartDom);
+    chartInstances.radar = chart;
+
+    chart.setOption({
+        backgroundColor: 'transparent',
+        radar: {
+            indicator: [
+                { name: '价格', max: 10 },
+                { name: '成交量', max: 10 },
+                { name: '交通', max: 10 },
+                { name: '环境', max: 10 },  // ✅ 修正：环境放在第4位
+                { name: '商业', max: 10 },  // ✅ 修正：商业放在第5位
+                { name: '教育', max: 10 }   // ✅ 修正：教育放在第6位
+            ],
+            shape: 'circle',
+            radius: '65%',
+            axisName: {
+                color: '#b8d4ff',
+                fontSize: 11,
+                fontWeight: 'bold',
+                padding: [3, 5]  // 添加内边距，使文字更清晰
+            },
+            splitLine: {
+                lineStyle: {
+                    color: 'rgba(255,255,255,0.15)',
+                    width: 1
+                }
+            },
+            splitArea: {
+                show: true,
+                areaStyle: {
+                    color: ['rgba(255,255,255,0.02)', 'rgba(255,255,255,0.05)']
+                }
+            },
+            axisLine: {
+                lineStyle: {
+                    color: 'rgba(255,255,255,0.3)'
+                }
+            }
+        },
+        series: [{
+            type: 'radar',
+            data: [{
+                value: [8, 7, 8, 7, 8, 9],  // ✅ 根据新顺序调整数值
+                name: '综合指数',
+                itemStyle: {
+                    color: chartColors.accent,
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                },
+                lineStyle: {
+                    color: chartColors.accent,
+                    width: 3,
+                    type: 'solid'
+                },
+                areaStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: 'rgba(157, 78, 221, 0.6)' },
+                        { offset: 1, color: 'rgba(157, 78, 221, 0.1)' }
+                    ])
+                },
+                symbol: 'circle',
+                symbolSize: 6,
+                emphasis: {
+                    lineStyle: {
+                        width: 4,
+                        shadowBlur: 10,
+                        shadowColor: 'rgba(157, 78, 221, 0.5)'
+                    },
+                    areaStyle: {
+                        color: 'rgba(157, 78, 221, 0.3)'
+                    }
+                }
+            }],
+            label: {
+                show: true,
+                formatter: function(params) {
+                    return params.value;
+                },
+                color: '#ffffff',
+                fontSize: 10,
+                fontWeight: 'bold'
+            }
+        }],
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(10, 40, 70, 0.9)',
+            borderColor: chartColors.accent,
+            textStyle: { color: '#ffffff' },
+            formatter: function(params) {
+                const indicators = ['价格', '成交量', '交通', '环境', '商业', '教育'];
+                let html = `<div style="font-size: 12px; margin-bottom: 5px;">综合指数</div>`;
+                params.value.forEach((value, index) => {
+                    html += `<div style="display: flex; justify-content: space-between; margin: 2px 0;">
+                                <span style="color: #b8d4ff;">${indicators[index]}:</span>
+                                <span style="color: #ffffff; font-weight: bold; margin-left: 10px;">${value}</span>
+                             </div>`;
+                });
+                return html;
+            }
+        }
+    });
+}
+
+        function initPieChart() {
+            const chartDom = document.getElementById('pie-chart');
+            if (!chartDom) return;
+
+            // 确保容器有高度
+            if (chartDom.offsetHeight < 150) {
+                chartDom.style.height = '250px';
+                chartDom.style.minHeight = '250px';
+            }
+
+            const chart = echarts.init(chartDom);
+            chartInstances.pie = chart;
+
+            chart.setOption({
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(10, 40, 70, 0.9)',
+                    borderColor: chartColors.secondary,
+                    textStyle: { color: '#ffffff' }
+                },
+                legend: {
+                    orient: 'horizontal',
+                    bottom: '5%',
+                    textStyle: { color: '#b8d4ff', fontSize: 11 }
+                },
+                series: [{
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    center: ['50%', '45%'],
+                    data: [
+                        {
+                            value: 25,
+                            name: '<50㎡',
+                            itemStyle: { color: '#00ffcc' }
+                        },
+                        {
+                            value: 35,
+                            name: '50-70㎡',
+                            itemStyle: { color: '#00b4ff' }
+                        },
+                        {
+                            value: 25,
+                            name: '70-100㎡',
+                            itemStyle: { color: '#9d4edd' }
+                        },
+                        {
+                            value: 15,
+                            name: '>100㎡',
+                            itemStyle: { color: '#ff9e00' }
+                        }
+                    ],
+                    label: {
+                        color: '#ffffff',
+                        fontSize: 12,
+                        fontWeight: 'bold'
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }]
+            });
+        }
+
+        function initBarChart() {
+            const chartDom = document.getElementById('bar-chart');
+            if (!chartDom) return;
+
+            // 确保容器有高度
+            if (chartDom.offsetHeight < 150) {
+                chartDom.style.height = '250px';
+                chartDom.style.minHeight = '250px';
+            }
+
+            const chart = echarts.init(chartDom);
+            chartInstances.bar = chart;
+
+            chart.setOption({
+                backgroundColor: 'transparent',
+                grid: { left: 50, right: 25, top: 30, bottom: 40 },
+                xAxis: {
+                    type: 'category',
+                    data: ['1月', '2月', '3月', '4月', '5月', '6月'],
+                    axisLine: { lineStyle: { color: 'rgba(255,255,255,0.4)' } },
+                    axisLabel: {
+                        color: '#b8d4ff',
+                        fontSize: 12,
+                        fontWeight: 'bold'
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '成交量（套）',
+                    nameTextStyle: { color: '#a8c7ff', fontSize: 12 },
+                    axisLine: { lineStyle: { color: 'rgba(255,255,255,0.4)' } },
+                    axisLabel: {
+                        color: '#b8d4ff',
+                        fontSize: 12,
+                        fontWeight: 'bold'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: 'rgba(255,255,255,0.15)',
+                            type: 'dashed'
+                        }
+                    }
+                },
+                series: [{
+                    type: 'bar',
+                    data: [3200, 2800, 3500, 3800, 4200, 3900],
+                    barWidth: '60%',
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#00b4ff' },
+                            { offset: 1, color: '#0066cc' }
+                        ]),
+                        borderRadius: [6, 6, 0, 0]
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: '#00ffcc' },
+                                { offset: 1, color: '#00b4ff' }
+                            ]),
+                            shadowColor: 'rgba(0, 180, 255, 0.5)',
+                            shadowBlur: 10
+                        }
+                    }
+                }]
+            });
+        }
+
+        function initScatterChart() {
+            const chartDom = document.getElementById('scatter-chart');
+            if (!chartDom) return;
+
+            // 确保容器有高度
+            if (chartDom.offsetHeight < 150) {
+                chartDom.style.height = '250px';
+                chartDom.style.minHeight = '250px';
+            }
+
+            const chart = echarts.init(chartDom);
+            chartInstances.scatter = chart;
+
+            // 生成更多样化的数据
+            const data = [];
+            for (let i = 30; i <= 150; i += 5) {
+                const basePrice = 5 + (i - 30) * 0.04;
+                const variance = Math.random() * 0.8 - 0.4;
+                data.push([i, basePrice + variance]);
+            }
+
+            chart.setOption({
+                backgroundColor: 'transparent',
+                grid: { left: 50, right: 25, top: 30, bottom: 40 },
+                xAxis: {
+                    type: 'value',
+                    name: '面积（㎡）',
+                    nameTextStyle: { color: '#a8c7ff', fontSize: 12 },
+                    axisLine: { lineStyle: { color: 'rgba(255,255,255,0.4)' } },
+                    axisLabel: {
+                        color: '#b8d4ff',
+                        fontSize: 12,
+                        fontWeight: 'bold'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: 'rgba(255,255,255,0.15)',
+                            type: 'dashed'
+                        }
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '单价（万/㎡）',
+                    nameTextStyle: { color: '#a8c7ff', fontSize: 12 },
+                    axisLine: { lineStyle: { color: 'rgba(255,255,255,0.4)' } },
+                    axisLabel: {
+                        color: '#b8d4ff',
+                        fontSize: 12,
+                        fontWeight: 'bold'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: 'rgba(255,255,255,0.15)',
+                            type: 'dashed'
+                        }
+                    }
+                },
+                series: [{
+                    type: 'scatter',
+                    data: data,
+                    symbolSize: function(val) {
+                        return Math.max(5, Math.min(15, val[0] / 10));
+                    },
+                    itemStyle: {
+                        color: new echarts.graphic.RadialGradient(0.4, 0.3, 1, [
+                            { offset: 0, color: chartColors.warning },
+                            { offset: 0.7, color: chartColors.warning },
+                            { offset: 1, color: 'rgba(255, 158, 0, 0.2)' }
+                        ]),
+                        shadowBlur: 5,
+                        shadowColor: 'rgba(255, 158, 0, 0.5)'
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 15,
+                            shadowColor: chartColors.warning
+                        }
+                    }
+                }]
+            });
+        }
+
+        function initHeatChart() {
+            const chartDom = document.getElementById('heat-chart');
+            if (!chartDom) return;
+
+            // 确保容器有高度
+            if (chartDom.offsetHeight < 150) {
+                chartDom.style.height = '250px';
+                chartDom.style.minHeight = '250px';
+            }
+
+            const chart = echarts.init(chartDom);
+            chartInstances.heat = chart;
+
+            const hours = ['8:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'];
+            const days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            const data = [];
+
+            // 生成更真实的热力图数据
+            for (let i = 0; i < hours.length; i++) {
+                for (let j = 0; j < days.length; j++) {
+                    let value;
+                    if (j < 5) { // 工作日
+                        value = 30 + Math.sin(i * 0.8) * 20 + Math.random() * 10;
+                        if (i === 2) value += 15; // 中午高峰
+                        if (i === 4) value += 20; // 下午高峰
+                    } else { // 周末
+                        value = 40 + Math.sin(i * 0.6) * 15 + Math.random() * 8;
+                        if (i === 3) value += 25; // 周末下午高峰
+                    }
+                    data.push([i, j, Math.max(0, Math.min(100, Math.round(value)))]);
+                }
+            }
+
+            chart.setOption({
+                backgroundColor: 'transparent',
+                grid: { left: 50, right: 30, top: 30, bottom: 50 },
+                xAxis: {
+                    type: 'category',
+                    data: hours,
+                    axisLine: { lineStyle: { color: 'rgba(255,255,255,0.4)' } },
+                    axisLabel: {
+                        color: '#b8d4ff',
+                        fontSize: 11,
+                        fontWeight: 'bold',
+                        rotate: 45
+                    }
+                },
+                yAxis: {
+                    type: 'category',
+                    data: days,
+                    axisLine: { lineStyle: { color: 'rgba(255,255,255,0.4)' } },
+                    axisLabel: {
+                        color: '#b8d4ff',
+                        fontSize: 12,
+                        fontWeight: 'bold'
+                    }
+                },
+                visualMap: {
+                    min: 0,
+                    max: 100,
+                    calculable: true,
+                    orient: 'horizontal',
+                    left: 'center',
+                    bottom: 15,
+                    inRange: {
+                        color: [
+                            '#003f5c',
+                            '#2f4b7c',
+                            '#665191',
+                            '#a05195',
+                            '#d45087',
+                            '#f95d6a',
+                            '#ff7c43',
+                            '#ffa600'
+                        ]
+                    },
+                    textStyle: {
+                        color: '#b8d4ff',
+                        fontSize: 11,
+                        fontWeight: 'bold'
+                    }
+                },
+                series: [{
+                    type: 'heatmap',
+                    data: data,
+                    label: {
+                        show: false
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }]
+            });
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('zh-CN', { hour12: false });
+            document.getElementById('current-time').textContent = timeStr;
+        }
+
+        // 窗口大小变化时重绘图表
+        window.addEventListener('resize', function() {
+            // 首先确保容器有足够高度
+            ensureContainersHeight();
+
+            // 延迟重绘，确保容器尺寸已更新
+            setTimeout(() => {
+                Object.values(chartInstances).forEach(chart => {
+                    if (chart && chart.resize) chart.resize();
+                });
+            }, 100);
+        });
+
+        // 添加键盘快捷键支持
+        document.addEventListener('keydown', function(e) {
+            // Ctrl + 加号 放大
+            if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '=')) {
+                e.preventDefault();
+                document.body.style.transform = 'scale(1.1)';
+                document.body.style.transformOrigin = 'top left';
+            }
+            // Ctrl + 减号 缩小
+            if ((e.ctrlKey || e.metaKey) && e.key === '-') {
+                e.preventDefault();
+                document.body.style.transform = 'scale(0.9)';
+                document.body.style.transformOrigin = 'top left';
+            }
+            // Ctrl + 0 恢复原始大小
+            if ((e.ctrlKey || e.metaKey) && e.key === '0') {
+                e.preventDefault();
+                document.body.style.transform = 'scale(1)';
+            }
+        });
+    </script>
+</body>
+</html>
